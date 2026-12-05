@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070a18">
+  <title>Mustafa və Mələk — Tanışlıq gecəmiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #f5d78e;
+      --gold-deep: #d4a64a;
+      --rose: #ff7eb3;
+      --rose-deep: #ff3e7f;
+      --text-main: #fff8ee;
+      --text-soft: #e6dac8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #060916;
+      color: var(--text-main);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(180, 65, 130, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(75, 55, 165, 0.32), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(212, 166, 74, 0.18), transparent 55%),
+        linear-gradient(180deg, #040610 0%, #0a1026 50%, #050814 100%);
+    }
+
+    /* Arxa plan animasiya kanvası */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Səs düyməsi */
+    .audio-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      background: rgba(15, 22, 42, 0.45);
+      border: 1px solid rgba(245, 215, 142, 0.4);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .audio-btn:hover {
+      background: rgba(245, 215, 142, 0.18);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(245, 215, 142, 0.3);
+    }
+
+    /* Əsas şüşə (transparent) kart */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(100%, 560px);
+      padding: clamp(32px, 6vw, 52px) clamp(20px, 5vw, 38px);
+      text-align: center;
+      border-radius: 28px;
+      background: linear-gradient(
+        145deg,
+        rgba(20, 26, 52, 0.26) 0%,
+        rgba(12, 16, 34, 0.18) 100%
+      );
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(245, 215, 142, 0.38);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.65),
+        inset 0 0 35px rgba(255, 126, 179, 0.08),
+        0 0 40px rgba(212, 166, 74, 0.12);
+      animation: cardEntrance 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.25s ease-out;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Künc bəzəkləri */
+    .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(245, 215, 142, 0.65);
+      pointer-events: none;
+    }
+    .corner.tl { top: 14px; left: 14px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 10px; }
+    .corner.tr { top: 14px; right: 14px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 10px; }
+    .corner.bl { bottom: 14px; left: 14px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 10px; }
+    .corner.br { bottom: 14px; right: 14px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 10px; }
+
+    .top-ornament {
+      color: var(--gold);
+      letter-spacing: 8px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      opacity: 0.9;
+      text-shadow: 0 0 12px rgba(245, 215, 142, 0.7);
+    }
+
+    .kicker {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4.5px;
+      text-transform: uppercase;
+      color: #f3c6d8;
+      text-shadow: 0 0 10px rgba(255, 126, 179, 0.45);
+    }
+
+    h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(32px, 8vw, 52px);
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 16px 0 8px;
+      background: linear-gradient(90deg, #f5d78e, #fff8eb, #ffbfd8, #f5d78e);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 6s linear infinite;
+      filter: drop-shadow(0 2px 14px rgba(245, 215, 142, 0.25));
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 250% center; }
+    }
+
+    /* Parlayan və döyünən ürək (Glowing Heart) */
+    .heart-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 0 4px;
+      cursor: pointer;
+      user-select: none;
+      vertical-align: middle;
+      -webkit-text-fill-color: initial;
+    }
+
+    .glowing-heart {
+      display: inline-block;
+      color: var(--rose-deep);
+      font-size: 0.92em;
+      text-shadow:
+        0 0 10px #ff3e7f,
+        0 0 24px #ff3e7f,
+        0 0 45px #ff7eb3,
+        0 0 70px rgba(255, 62, 127, 0.8);
+      animation: heartbeat 1.6s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .heart-ring {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 126, 179, 0.75);
+      pointer-events: none;
+      animation: heartPulseRing 1.6s ease-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.26); }
+      28% { transform: scale(1.04); }
+      42% { transform: scale(1.2); }
+      70% { transform: scale(1); }
+    }
+
+    @keyframes heartPulseRing {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    h2 {
+      font-size: clamp(22px, 5vw, 29px);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-soft);
+      margin-bottom: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Tarix və Məkan bölməsi */
+    .meta-box {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(245, 215, 142, 0.22);
+      margin-bottom: 22px;
+    }
+
+    .date {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(26px, 6.5vw, 36px);
+      font-weight: 600;
+      color: #fffaf0;
+      letter-spacing: 3px;
+      text-shadow: 0 0 18px rgba(245, 215, 142, 0.45);
+    }
+
+    .time {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 23px;
+      color: var(--gold);
+      margin: 6px 0 8px;
+      letter-spacing: 2px;
+    }
+
+    .place {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 3.5px;
+      color: #f3d2de;
+      text-transform: uppercase;
+    }
+
+    /* Canlı zaman sayğacı */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .cd-item {
+      background: rgba(10, 14, 30, 0.35);
+      border: 1px solid rgba(255, 126, 179, 0.25);
+      border-radius: 14px;
+      padding: 10px 4px;
+    }
+
+    .cd-num {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(18px, 4.5vw, 24px);
+      font-weight: 600;
+      color: var(--gold);
+      display: block;
+    }
+
+    .cd-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #d8cfc4;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .rule {
+      width: 140px;
+      height: 1px;
+      margin: 24px auto;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--rose), var(--gold), transparent);
+    }
+
+    .quote {
+      font-size: clamp(21px, 5vw, 27px);
+      font-style: italic;
+      line-height: 1.45;
+      color: #ffe7b3;
+      text-shadow: 0 0 16px rgba(245, 215, 142, 0.3);
+    }
+
+    .note {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: #e4ddd3;
+      margin: 16px auto 24px;
+      max-width: 400px;
+    }
+
+    /* Düymələr */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f5d78e 0%, #d4a64a 100%);
+      color: #121626;
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 25px rgba(212, 166, 74, 0.38);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(245, 215, 142, 0.58);
+      background: linear-gradient(135deg, #fff0c2 0%, #e5b95c 100%);
+    }
+
+    .btn-wish {
+      background: rgba(255, 126, 179, 0.14);
+      border: 1px solid rgba(255, 126, 179, 0.45);
+      color: #ffd6e7;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-wish:hover {
+      background: rgba(255, 126, 179, 0.26);
+      box-shadow: 0 0 20px rgba(255, 126, 179, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .wish-message {
+      min-height: 24px;
+      margin-top: 12px;
+      font-size: 18px;
+      font-style: italic;
+      color: #ffc2dc;
+      text-shadow: 0 0 12px rgba(255, 126, 179, 0.5);
+      transition: opacity 0.4s ease;
+    }
+
+    footer {
+      margin-top: 24px;
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+    }
+
+    footer span {
+      color: var(--rose-deep);
+      text-shadow: 0 0 10px var(--rose-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="skyCanvas"></canvas>
+
+  <button class="audio-btn" id="audioToggle" type="button" aria-label="Səma melodiyası">
+    <span id="audioIcon">♪</span> <span id="audioText">Səma Səsi</span>
+  </button>
+
+  <main class="card" id="mainCard">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <div class="top-ornament">✦ · ✧ · ✦</div>
+    <div class="kicker">Kurnaz Tavşan 🐰♥🦊 Aptal Tilki</div>
+
+    <h1>
+      Mustafa
+      <span class="heart-wrap" id="heartTrigger" title="Ürəyə toxun">
+        <span class="heart-ring"></span>
+        <span class="glowing-heart" aria-label="ürək">♥</span>
+      </span>
+      Mələk
+    </h1>
+
+    <h2>Tanışlıq vaxtımız</h2>
+
+    <div class="meta-box">
+      <div class="date">10.10.2026</div>
+      <div class="time">22:28</div>
+      <div class="place">XANKƏNDİ ŞƏHƏRİ</div>
+    </div>
+
+    <div class="countdown-grid" id="countdown">
+      <div class="cd-item"><span class="cd-num" id="cdDays">00</span><span class="cd-label">Gün</span></div>
+      <div class="cd-item"><span class="cd-num" id="cdHours">00</span><span class="cd-label">Saat</span></div>
+      <div class="cd-item"><span class="cd-num" id="cdMins">00</span><span class="cd-label">Dəqiqə</span></div>
+      <div class="cd-item"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">Saniyə</span></div>
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="quote">“Bir gecə, iki ürək, bir hekayə...”</div>
+    <p class="note">Həmin gecənin səmasını, ulduzlarını və planetlərini birlikdə kəşf edək.</p>
+
+    <div class="actions">
+      <a class="btn-primary" href="https://stellarium-web.org/?date=2026-10-10T18%3A28%3A00Z&amp;lng=46.7528&amp;lat=39.8177" target="_blank" rel="noopener">
+        ✦ Bizim səmanın ulduzlarına bax
+      </a>
+      <button class="btn-wish" id="wishBtn" type="button">✧ Səmaya bir ulduz göndər</button>
+    </div>
+
+    <div class="wish-message" id="wishMessage"></div>
+
+    <footer>Mustafadan Mələyə <span>♥</span></footer>
+  </main>
+
+  <script>
+    (function () {
+      // 1. Canlı Geri Sayım / Zaman Sayğacı (10.10.2026 22:28 Bakı vaxtı UTC+4)
+      const targetTime = new Date("2026-10-10T22:28:00+04:00").getTime();
+      const elDays = document.getElementById("cdDays");
+      const elHours = document.getElementById("cdHours");
+      const elMins = document.getElementById("cdMins");
+      const elSecs = document.getElementById("cdSecs");
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = Math.abs(targetTime - now);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        elDays.textContent = String(days).padStart(2, "0");
+        elHours.textContent = String(hours).padStart(2, "0");
+        elMins.textContent = String(mins).padStart(2, "0");
+        elSecs.textContent = String(secs).padStart(2, "0");
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // 2. Ulduzlu Səma, Qalaktika və Daimi Kayan Ulduzlar (Canvas)
+      const canvas = document.getElementById("skyCanvas");
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        initStars();
+      });
+
+      let stars = [];
+      let shootingStars = [];
+      let heartsAndSparks = [];
+      const starColors = ["#ffffff", "#fff4d2", "#ffd6e7", "#cfe4ff", "#f5d78e"];
+
+      function initStars() {
+        stars = [];
+        const count = Math.min(260, Math.floor((width * height) / 4800));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.9 + 0.4,
+            color: starColors[Math.floor(Math.random() * starColors.length)],
+            alpha: Math.random() * 0.8 + 0.2,
+            speed: Math.random() * 0.025 + 0.008,
+            phase: Math.random() * Math.PI * 2,
+            sparkle: Math.random() > 0.82
+          });
+        }
+      }
+      initStars();
+
+      function spawnShootingStar(customX, customY) {
+        const startX = customX !== undefined ? customX : Math.random() * width * 0.9;
+        const startY = customY !== undefined ? customY : Math.random() * height * 0.45;
+        const angle = (Math.PI / 5) + (Math.random() * 0.25);
+        const speed = Math.random() * 7 + 8;
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: Math.random() * 110 + 90,
+          life: 1,
+          decay: Math.random() * 0.015 + 0.012,
+          gold: Math.random() > 0.4
+        });
+      }
+
+      // Başlanğıcda bir neçə kayan ulduz
+      spawnShootingStar();
+      setTimeout(spawnShootingStar, 900);
+
+      // Daimi kayan ulduz intervalı
+      setInterval(() => {
+        if (shootingStars.length < 5) {
+          spawnShootingStar();
+        }
+      }, 1600);
+
+      function spawnBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 3.5 + 1;
+          heartsAndSparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            size: Math.random() * 10 + 6,
+            life: 1,
+            decay: Math.random() * 0.018 + 0.01,
+            isHeart: Math.random() > 0.45
+          });
+        }
+      }
+
+      function drawFourPointStar(x, y, radius, alpha, color) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y - radius * 2.8);
+        ctx.quadraticCurveTo(x, y, x + radius * 2.8, y);
+        ctx.quadraticCurveTo(x, y, x, y + radius * 2.8);
+        ctx.quadraticCurveTo(x, y, x - radius * 2.8, y);
+        ctx.quadraticCurveTo(x, y, x, y - radius * 2.8);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Süd Yolu / Qalaktika parıltı zolağı
+        const nebulaGrad = ctx.createLinearGradient(0, 0, width, height);
+        nebulaGrad.addColorStop(0, "rgba(255, 126, 179, 0.04)");
+        nebulaGrad.addColorStop(0.5, "rgba(245, 215, 142, 0.06)");
+        nebulaGrad.addColorStop(1, "rgba(130, 90, 220, 0.04)");
+        ctx.fillStyle = nebulaGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Sayrışan ulduzlar
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const currentAlpha = 0.35 + ((Math.sin(s.phase) + 1) / 2) * 0.65;
+
+          ctx.save();
+          ctx.globalAlpha = currentAlpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.sparkle) {
+            drawFourPointStar(s.x, s.y, s.r * 1.1, currentAlpha * 0.9, s.color);
+          }
+          ctx.restore();
+        }
+
+        // Kayan ulduzlar
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.x += ss.vx;
+          ss.y += ss.vy;
+          ss.life -= ss.decay;
+
+          if (ss.life <= 0 || ss.x > width + 150 || ss.y > height + 150) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const tailX = ss.x - ss.vx * (ss.len / 10);
+          const tailY = ss.y - ss.vy * (ss.len / 10);
+
+          const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+          if (ss.gold) {
+            grad.addColorStop(0, `rgba(255, 248, 225, ${ss.life})`);
+            grad.addColorStop(0.3, `rgba(245, 215, 142, ${ss.life * 0.75})`);
+            grad.addColorStop(1, "rgba(245, 215, 142, 0)");
+          } else {
+            grad.addColorStop(0, `rgba(255, 235, 245, ${ss.life})`);
+            grad.addColorStop(0.3, `rgba(255, 126, 179, ${ss.life * 0.75})`);
+            grad.addColorStop(1, "rgba(255, 126, 179, 0)");
+          }
+
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          // Ulduz başlığı parıltısı
+          ctx.fillStyle = `rgba(255, 255, 255, ${ss.life})`;
+          ctx.beginPath();
+          ctx.arc(ss.x, ss.y, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Ürək və qığılcım partlayışları
+        for (let i = heartsAndSparks.length - 1; i >= 0; i--) {
+          const p = heartsAndSparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            heartsAndSparks.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.font = `${p.size}px Georgia`;
+          ctx.fillStyle = p.isHeart ? "#ff5c97" : "#f5d78e";
+          ctx.fillText(p.isHeart ? "♥" : "✦", p.x, p.y);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // 3. İnteraktivlik: Ürəyə toxunuş və Arzu düyməsi
+      const wishes = [
+        "Bu 14 fevralda sənə gül yox, bütün kainatı vermək istərdim, çünki sən mənim dünyamın ən gözəl möcüzəsisənnnnn",
+        "Əgər kainat mənə bir arzu haqqı versəydi, yenədə səni seçərdimmmm )))) ",
+        "Bütün ulduzlar sənin gülüşünə şahid olsun, Mələyimmmm ♥" ,
+        "Xankəndi səması altında başlayan ən gözəl hekayəmizi birlikdə yazaq...",
+        "Səninlə keçən hər saniyəm sonsuzluğa bərabərdir ✦",
+        "Gecəmin ən parlaq ulduzu həmişə sən olacan ♥",
+        "Bir baxışla başlayan hekayəmiz bir ömür nağılımız olsun, çiçəyim ✧",
+        "Sən mənim ən qaranlıq gecəmə doğan ən parlaq ulduzsan, Mələyim mənimmmm ♥",
+        "Göy üzündəki bütün ulduzları toplasam belə gözlərindəki işığı yarada bilmərəm ✦",
+        "Səninlə hər an bir nağıl, hər baxış bir sehrdir, Mələyimmmm ♥",
+        "Bəlkə də biz eyni ulduzun altında qarşılaşmaq üçün yazılmış iki təsadüf idik, gülümmm ✧",
+        "Sən taleyimə düşən ən gözəl ulduzsan :)"
+      ];
+      let wishIndex = 0;
+
+      const wishBtn = document.getElementById("wishBtn");
+      const wishMessage = document.getElementById("wishMessage");
+      const heartTrigger = document.getElementById("heartTrigger");
+
+      function triggerRomanticEffect(e) {
+        const rect = e.target.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        spawnBurst(cx, cy, 18);
+        spawnShootingStar(Math.random() * width * 0.4, Math.random() * height * 0.25);
+        spawnShootingStar(Math.random() * width * 0.6 + 80, Math.random() * height * 0.3);
+
+        wishMessage.style.opacity = 0;
+        setTimeout(() => {
+          wishMessage.textContent = wishes[wishIndex % wishes.length];
+          wishMessage.style.opacity = 1;
+          wishIndex++;
+        }, 180);
+      }
+
+      wishBtn.addEventListener("click", triggerRomanticEffect);
+      heartTrigger.addEventListener("click", triggerRomanticEffect);
+
+      // Ekranda boş yerə kliklədikdə kayan ulduz göndər
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".card") && !e.target.closest(".audio-btn")) {
+          spawnShootingStar(e.clientX * 0.5, e.clientY * 0.5);
+          spawnBurst(e.clientX, e.clientY, 8);
+        }
+      });
+
+      // 4. Yumşaq 3D Kart effekti (Desktop)
+      const card = document.getElementById("mainCard");
+      document.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 768) return;
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+        card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      });
+
+      document.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+
+      // 5. Kosmik Melodiya (Web Audio API - xarici fayl tələb etmir)
+      let audioCtx = null;
+      let isPlaying = false;
+      let melodyTimer = null;
+      const audioBtn = document.getElementById("audioToggle");
+      const audioText = document.getElementById("audioText");
+
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 783.99, 659.25, 587.33];
+      let noteIdx = 0;
+
+      function playCosmicNote() {
+        if (!isPlaying || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[noteIdx % notes.length], audioCtx.currentTime);
+        noteIdx++;
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.6);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.7);
+      }
+
+      audioBtn.addEventListener("click", () => {
+        if (!isPlaying) {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          isPlaying = true;
+          audioText.textContent = "Səs Açıqdır";
+          playCosmicNote();
+          melodyTimer = setInterval(playCosmicNote, 1900);
+        } else {
+          isPlaying = false;
+          audioText.textContent = "Səma Səsi";
+          clearInterval(melodyTimer);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

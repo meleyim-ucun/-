@@ -405,6 +405,7 @@
   <button class="audio-btn" id="audioToggle" type="button" aria-label="Səma melodiyası">
     <span id="audioIcon">♪</span> <span id="audioText">Səma Səsi</span>
   </button>
+  <audio id="bgMusic" src="mahni.mp3" loop preload="auto"></audio>
 
   <main class="card" id="mainCard">
     <span class="corner tl"></span>
@@ -733,52 +734,44 @@
         card.style.transform = "rotateY(0deg) rotateX(0deg)";
       });
 
-      // 5. Kosmik Melodiya (Web Audio API - xarici fayl tələb etmir)
-      let audioCtx = null;
-      let isPlaying = false;
-      let melodyTimer = null;
+      // 5. Özəl Mahnı (MP3) İdarəetməsi
+      const bgMusic = document.getElementById("bgMusic");
       const audioBtn = document.getElementById("audioToggle");
       const audioText = document.getElementById("audioText");
+      let isPlaying = false;
+      let userManuallyPaused = false;
 
-      const notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 783.99, 659.25, 587.33];
-      let noteIdx = 0;
+      bgMusic.volume = 0.7;
 
-      function playCosmicNote() {
-        if (!isPlaying || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(notes[noteIdx % notes.length], audioCtx.currentTime);
-        noteIdx++;
-
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.6);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 2.7);
+      function startMusic() {
+        if (isPlaying) return;
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          audioText.textContent = "Musiqi Açıqdır";
+        }).catch(() => {
+          // Brauzer bloklayarsa düyməyə basmağı gözləyir
+        });
       }
 
-      audioBtn.addEventListener("click", () => {
+      audioBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
         if (!isPlaying) {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-          }
-          isPlaying = true;
-          audioText.textContent = "Səs Açıqdır";
-          playCosmicNote();
-          melodyTimer = setInterval(playCosmicNote, 1900);
+          userManuallyPaused = false;
+          startMusic();
         } else {
+          bgMusic.pause();
           isPlaying = false;
+          userManuallyPaused = true;
           audioText.textContent = "Səma Səsi";
-          clearInterval(melodyTimer);
         }
       });
+
+      // Ekranda ilk toxunuşda mahnını avtomatik başlat
+      document.addEventListener("click", () => {
+        if (!isPlaying && !userManuallyPaused) {
+          startMusic();
+        }
+      }, { once: true });
     })();
   </script>
 </body>
